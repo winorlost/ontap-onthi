@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Khối Văn Hóa — Hệ Thống Học & Thi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+    /* ================================================
+       ROOT & RESET
+    ================================================ */
+    :root {
+        --bg-0:       #060b12;
+        --bg-1:       #0b1220;
+        --bg-2:       #101827;
+        --bg-3:       #15202f;
+        --bg-4:       #1b2a3a;
+        --border-soft:#1c2d3f;
+        --border-mid: #243549;
+        --border-hi:  #2e4560;
+        --text-1:     #dce9f5;
+        --text-2:     #8ba5be;
+        --text-3:     #4d6478;
+        --blue:       #4d9de0;
+        --blue-dim:   rgba(77,157,224,.18);
+        --blue-glow:  rgba(77,157,224,.28);
+        --green:      #1fc89a;
+        --green-dim:  rgba(31,200,154,.15);
+        --green-glow: rgba(31,200,154,.25);
+        --amber:      #f0a830;
+        --amber-dim:  rgba(240,168,48,.15);
+        --red:        #e85555;
+        --red-dim:    rgba(232,85,85,.15);
+        --red-glow:   rgba(232,85,85,.25);
+        --purple:     #9b72ef;
+        --r-sm: 6px;  --r-md: 10px;  --r-lg: 14px;  --r-xl: 18px;
+        --shadow:  0 8px 32px rgba(0,0,0,.55);
+        --shadow-sm: 0 2px 10px rgba(0,0,0,.4);
+        --font-sans:    'DM Sans', system-ui, sans-serif;
+        --font-display: 'Syne', system-ui, sans-serif;
+        --font-mono:    'JetBrains Mono', monospace;
+        --t: .18s ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+        font-family: var(--font-sans);
+        background-color: var(--bg-0);
+        color: var(--text-1);
+        min-height: 100vh;
+        line-height: 1.6;
+        background-image: radial-gradient(circle, #1b2d40 1px, transparent 1px);
+        background-size: 26px 26px;
+        padding-bottom: 60px;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg-1); }
+    ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--blue); }
+
+    /* ================================================
+       NAVBAR
+    ================================================ */
+    .navbar {
+        position: sticky; top: 0; z-index: 999;
+        background: rgba(6,11,18,.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border-soft);
+    }
+    .nav-inner {
+        max-width: 1440px; margin: 0 auto;
+        padding: 0 28px;
+        display: flex; align-items: center;
+        height: 58px; gap: 24px;
+        justify-content: center;
+    }
+    .nav-list { list-style: none; display: flex; gap: 2px; align-items: center; }
+    .nav-item { position: relative; }
+    .nav-link {
+        display: flex; align-items: center; gap: 6px;
+        padding: 7px 13px; border-radius: var(--r-sm);
+        color: var(--text-2); text-decoration: none;
+        font-size: 14px; font-weight: 500;
+        transition: var(--t); cursor: pointer;
+        white-space: nowrap;
+    }
+    .nav-link:hover { color: var(--text-1); background: var(--bg-3); }
+    .nav-link.active { color: var(--blue); background: var(--blue-dim); }
+    .nav-chevron { width: 12px; height: 12px; transition: transform var(--t); flex-shrink: 0; }
+    .nav-item:hover .nav-chevron { transform: rotate(180deg); }
+    
+    .dropdown {
+        display: none; position: absolute; top: calc(100% + 6px); left: 0;
+        min-width: 210px; background: var(--bg-2);
+        border: 1px solid var(--border-soft); border-radius: var(--r-md);
+        padding: 6px; box-shadow: var(--shadow);
+        animation: menuDrop .18s ease;
+    }
+    @keyframes menuDrop { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+    .nav-item:hover .dropdown { display: block; }
+    .dd-item {
+        display: flex; align-items: center; gap: 10px;
+        padding: 9px 12px; border-radius: var(--r-sm);
+        color: var(--text-2); text-decoration: none;
+        font-size: 13px; transition: var(--t);
+    }
+    .dd-item:hover { color: var(--text-1); background: var(--bg-4); }
+
+    /* ================================================
+       PAGE WRAPPER
+    ================================================ */
+    .page { max-width: 1440px; margin: 0 auto; padding: 22px 24px; display: flex; flex-direction: column; gap: 18px; }
+
+    /* ================================================
+       ADMIN PANEL
+    ================================================ */
+    .admin-wrap {
+        background: var(--bg-2); border: 1px solid var(--border-soft);
+        border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--shadow);
+    }
+    .admin-summary {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 22px; cursor: pointer; user-select: none;
+        list-style: none; transition: background var(--t);
+    }
+    .admin-summary:hover { background: var(--bg-3); }
+    .admin-summary::-webkit-details-marker,
+    .admin-summary::marker { display: none; }
+    .admin-wrap[open] .admin-summary { border-bottom: 1px solid var(--border-soft); }
+    .admin-left { display: flex; align-items: center; gap: 14px; }
+    .admin-ico {
+        width: 38px; height: 38px; border-radius: 10px;
+        background: linear-gradient(135deg, rgba(77,157,224,.15), rgba(155,114,239,.15));
+        border: 1px solid rgba(77,157,224,.25);
+        display: flex; align-items: center; justify-content: center; font-size: 17px;
+    }
+    .admin-title-text {
+        font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--text-1);
+    }
+    .admin-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+    .lang-pill {
+        font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+        padding: 4px 12px; border-radius: 30px;
+        background: linear-gradient(135deg, var(--blue), var(--purple));
+        color: #fff; letter-spacing: .02em;
+    }
+    .hint-text { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 8px; }
+
+    .admin-body { padding: 22px; display: flex; flex-direction: column; gap: 28px; }
+    .admin-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+
+    /* THÊM THANH KÝ HIỆU VÀO FORM MỚI */
+    .symbol-toolbar { background: var(--bg-1); padding: 16px; border: 1px dashed var(--border-hi); border-radius: var(--r-md); display: flex; flex-direction: column; gap: 10px; }
+    .symbol-hint { font-size:12px; font-weight:600; color:var(--amber); margin-bottom:4px; display:flex; align-items:center; gap:6px; }
+    .symbol-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: var(--bg-2); padding: 8px 12px; border-radius: var(--r-sm); border-left: 3px solid var(--purple); }
+    .symbol-group span { font-size: 11px; color: var(--text-3); min-width: 145px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+    .symbol-btn { background: var(--bg-3); color: var(--text-1); border: 1px solid var(--border-soft); padding: 4px 10px; font-size: 13px; font-family: var(--font-mono); cursor: pointer; border-radius: 4px; font-weight: 500; transition: var(--t); min-width: 32px; text-align: center; }
+    .symbol-btn:hover { background: var(--purple); border-color: var(--purple); color: white; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(155,114,239,.3); }
+
+    .col-label {
+        font-family: var(--font-display); font-size: 11px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: .1em;
+        color: var(--text-3); margin-bottom: 14px;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .col-label::before { content: ''; width: 16px; height: 2px; border-radius: 2px; }
+    .admin-col:nth-child(1) .col-label::before { background: var(--green); }
+    .admin-col:nth-child(2) .col-label::before { background: var(--blue); }
+
+    /* Form Inputs */
+    .fg { margin-bottom: 12px; }
+    .fl { display: block; font-size: 11px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 6px; }
+    .fl.ok { color: var(--green); }
+    .fi, .ft, .fs {
+        width: 100%; padding: 9px 13px;
+        background: var(--bg-1); border: 1px solid var(--border-soft);
+        border-radius: var(--r-sm); color: var(--text-1);
+        font-family: var(--font-sans); font-size: 13.5px;
+        transition: var(--t); outline: none;
+    }
+    .fi::placeholder, .ft::placeholder { color: var(--text-3); }
+    .fi:focus, .ft:focus, .fs:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-dim); }
+    .ft { resize: vertical; min-height: 88px; line-height: 1.65; }
+    .fs option { background: var(--bg-3); }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* File picker */
+    .file-real { display: none; }
+    .file-btn {
+        display: flex; align-items: center; gap: 9px;
+        padding: 9px 13px; border-radius: var(--r-sm); width: 100%;
+        background: var(--bg-1); border: 1px dashed var(--border-mid);
+        color: var(--text-2); font-size: 13px; cursor: pointer; transition: var(--t);
+        font-family: var(--font-sans);
+    }
+    .file-btn:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+    .file-info { font-size: 11px; color: var(--text-3); margin-top: 4px; font-style: italic; }
+
+    /* Buttons */
+    .btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        padding: 9px 18px; border: none; border-radius: var(--r-sm);
+        font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+        cursor: pointer; transition: var(--t); text-decoration: none; white-space: nowrap;
+    }
+    .btn-blue { background: linear-gradient(135deg, #3b8eea, #2563eb); color: #fff; box-shadow: 0 2px 14px rgba(59,130,246,.35); }
+    .btn-blue:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(59,130,246,.5); }
+    .btn-green { background: linear-gradient(135deg, #12c98a, #059669); color: #fff; box-shadow: 0 2px 14px rgba(18,201,138,.3); }
+    .btn-green:hover { transform: translateY(-1px); box-shadow: 0 4px 20px rgba(18,201,138,.45); }
+    .btn-ghost { background: var(--bg-3); color: var(--text-2); border: 1px solid var(--border-soft); }
+    .btn-ghost:hover { color: var(--text-1); border-color: var(--border-mid); background: var(--bg-4); }
+    .btn-del { background: transparent; color: var(--red); border: 1px solid rgba(232,85,85,.25); font-size: 11px; padding: 5px 10px; }
+    .btn-del:hover { background: var(--red-dim); border-color: var(--red); }
+    .btn-lg { padding: 11px 26px; font-size: 14px; }
+
+    #btn-show-theory {
+        display: none; align-self: flex-start;
+        background: linear-gradient(135deg, var(--blue), var(--purple));
+        color: #fff; border: none; padding: 9px 18px;
+        border-radius: 30px; font-family: var(--font-sans);
+        font-size: 13px; font-weight: 600; cursor: pointer;
+        box-shadow: 0 4px 18px rgba(77,157,224,.4); transition: var(--t); align-items: center; gap: 8px;
+    }
+    #btn-show-theory:hover { transform: translateY(-2px); box-shadow: 0 6px 22px rgba(77,157,224,.55); }
+
+    /* ================================================
+       CONTENT LAYOUT
+    ================================================ */
+    .content-layout { display: flex; gap: 18px; align-items: flex-start; }
+
+    /* ================================================
+       THEORY PANEL
+    ================================================ */
+    .theory-panel {
+        width: 420px; flex-shrink: 0;
+        background: var(--bg-2); border: 1px solid var(--border-soft);
+        border-radius: var(--r-xl); box-shadow: var(--shadow);
+        max-height: calc(100vh - 100px);
+        display: flex; flex-direction: column;
+        overflow: hidden; transition: all .3s ease;
+    }
+    .theory-panel.hidden { display: none; }
+    .theory-hdr {
+        padding: 16px 20px; border-bottom: 1px solid var(--border-soft);
+        display: flex; align-items: center; justify-content: space-between;
+        flex-shrink: 0; background: linear-gradient(135deg, rgba(31,200,154,.04), transparent);
+    }
+    .theory-hdr-left { display: flex; align-items: center; gap: 11px; }
+    .theory-ico {
+        width: 34px; height: 34px; border-radius: 9px;
+        background: linear-gradient(135deg, rgba(31,200,154,.18), rgba(77,157,224,.12));
+        border: 1px solid rgba(31,200,154,.28);
+        display: flex; align-items: center; justify-content: center; font-size: 15px;
+    }
+    .theory-htitle { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+    .subject-badge {
+        font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+        color: var(--green); background: var(--green-dim);
+        border: 1px solid rgba(31,200,154,.22);
+        padding: 2px 8px; border-radius: 4px; margin-top: 2px; display: inline-block;
+    }
+    .theory-scroll { padding: 14px; overflow-y: auto; flex: 1; }
+    .theory-block {
+        background: var(--bg-1); border: 1px solid var(--border-soft);
+        border-left: 3px solid var(--green); border-radius: var(--r-md);
+        padding: 14px; margin-bottom: 10px; position: relative;
+        transition: border-color var(--t); animation: fadeUp .25s ease;
+    }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+    .theory-block:hover { border-left-color: var(--blue); }
+    .theory-text { font-size: 13.5px; line-height: 1.72; color: var(--text-1); white-space: pre-wrap; padding-right: 64px; }
+    .theory-img { max-width: 100%; max-height: 280px; object-fit: contain; border-radius: var(--r-sm); margin-top: 10px; border: 1px solid var(--border-soft); }
+    .theory-ts { font-size: 11px; color: var(--text-3); margin-top: 8px; font-family: var(--font-mono); display: flex; align-items: center; gap: 4px; }
+    .theory-del { position: absolute; top: 10px; right: 10px; }
+    .empty { text-align: center; padding: 40px 20px; color: var(--text-3); }
+    .empty-emoji { font-size: 30px; margin-bottom: 10px; }
+    .empty-msg { font-size: 13px; line-height: 1.6; }
+
+    /* ================================================
+       PRACTICE COLUMN
+    ================================================ */
+    .practice-col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+    .card { background: var(--bg-2); border: 1px solid var(--border-soft); border-radius: var(--r-xl); overflow: hidden; box-shadow: var(--shadow); }
+    .card-hdr { padding: 16px 22px; border-bottom: 1px solid var(--border-soft); display: flex; align-items: center; gap: 12px; }
+    .card-ico { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    .card-ico.blue { background: var(--blue-dim); border: 1px solid rgba(77,157,224,.25); }
+    .card-title { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
+    .card-sub { font-size: 12px; color: var(--text-3); margin-top: 1px; }
+    .card-body { padding: 20px 22px; }
+
+    /* Quiz items */
+    .quiz-item {
+        background: var(--bg-1); border: 1px solid var(--border-soft);
+        border-radius: var(--r-md); padding: 17px; margin-bottom: 10px; position: relative; transition: border-color var(--t); animation: fadeUp .28s ease both;
+    }
+    .quiz-item:hover { border-color: var(--border-mid); }
+    .quiz-num {
+        font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+        color: var(--blue); background: var(--blue-dim);
+        border: 1px solid rgba(77,157,224,.2); padding: 2px 9px; border-radius: 4px; margin-bottom: 8px; display: inline-block;
+    }
+    .quiz-q { font-size: 14px; font-weight: 500; color: var(--text-1); line-height: 1.6; padding-right: 72px; }
+    .quiz-ts { font-size: 11px; color: var(--text-3); font-family: var(--font-mono); margin-top: 4px; }
+    .quiz-del { position: absolute; top: 13px; right: 13px; }
+
+    .options { display: flex; flex-direction: column; gap: 7px; margin-top: 13px; }
+    .opt-wrap { position: relative; }
+    .opt-wrap input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+    .opt-lbl {
+        display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; background: var(--bg-2);
+        border: 1px solid var(--border-soft); border-radius: var(--r-sm); cursor: pointer; transition: var(--t); font-size: 13.5px; color: var(--text-2); line-height: 1.5;
+    }
+    .opt-ltr {
+        width: 22px; height: 22px; border-radius: 5px; background: var(--bg-3); border: 1px solid var(--border-mid); display: flex; align-items: center; justify-content: center;
+        font-family: var(--font-mono); font-size: 10px; font-weight: 600; color: var(--text-3); flex-shrink: 0; transition: var(--t);
+    }
+    .opt-lbl:hover { border-color: var(--blue); color: var(--text-1); background: rgba(77,157,224,.05); }
+    .opt-lbl:hover .opt-ltr { background: var(--blue-dim); border-color: var(--blue); color: var(--blue); }
+    .opt-wrap input:checked + .opt-lbl { border-color: var(--blue); background: rgba(77,157,224,.09); color: var(--text-1); }
+    .opt-wrap input:checked + .opt-lbl .opt-ltr { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+    .essay-in {
+        width: 100%; padding: 10px 13px; margin-top: 12px; background: var(--bg-2); border: 1px solid var(--border-soft);
+        border-radius: var(--r-sm); color: var(--text-1); font-family: var(--font-sans); font-size: 13.5px; outline: none; transition: var(--t);
+    }
+    .essay-in:focus { border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-dim); }
+
+    .feedback { margin-top: 10px; font-size: 13px; font-weight: 600; padding: 8px 13px; border-radius: var(--r-sm); display: none; }
+    .feedback.show { display: block; }
+    .feedback.correct { background: var(--green-dim); color: var(--green); border: 1px solid rgba(31,200,154,.3); }
+    .feedback.wrong   { background: var(--red-dim);   color: var(--red);   border: 1px solid rgba(232,85,85,.3); }
+    .feedback.warn    { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(240,168,48,.3); }
+
+    .quiz-actions { display: none; align-items: center; flex-wrap: wrap; gap: 10px; padding: 16px 22px; border-top: 1px solid var(--border-soft); }
+    .score-out { margin-left: auto; font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--text-1); }
+    .score-hi { color: var(--green); font-size: 22px; }
+
+    /* ================================================
+       CASIO CALCULATOR - REDESIGNED TO MATCH THEME
+    ================================================ */
+    .casio-calculator {
+        position: fixed; bottom: 25px; right: 25px; width: 260px;
+        background: var(--bg-1); border-radius: var(--r-xl); padding: 15px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.8), inset 0 1px 1px rgba(255,255,255,0.05);
+        border: 1px solid var(--border-hi); z-index: 1000; display: block;
+        backdrop-filter: blur(20px);
+    }
+    .casio-header {
+        margin: -15px -15px 15px -15px; padding: 12px 15px;
+        border-top-left-radius: var(--r-xl); border-top-right-radius: var(--r-xl);
+        background: var(--bg-2); border-bottom: 1px solid var(--border-soft);
+        color: var(--text-2); font-size: 11px; font-family: var(--font-display); font-weight: 700; letter-spacing: 1px;
+        display: flex; justify-content: space-between; align-items: center; cursor: grab; user-select: none;
+    }
+    .casio-header:active { cursor: grabbing; }
+    .casio-min-btn {
+        background: var(--red); border: none; color: transparent; width: 14px; height: 14px; border-radius: 50%;
+        cursor: pointer; transition: var(--t); display: flex; justify-content: center; align-items: center; box-shadow: 0 0 8px var(--red-glow);
+    }
+    .casio-min-btn:hover { filter: brightness(1.2); }
+    .casio-min-btn::after { content: '-'; color: white; font-size: 14px; font-weight: bold; line-height: 0; opacity: 0; transition: 0.2s; }
+    .casio-min-btn:hover::after { opacity: 1; }
+    
+    .casio-screen {
+        width: 100%; height: 50px;
+        background: #091016; border-radius: var(--r-sm); text-align: right; padding: 10px;
+        font-family: var(--font-mono); font-size: 20px; font-weight: 500;
+        color: var(--green); margin-bottom: 15px;
+        box-shadow: inset 0 3px 10px rgba(0,0,0,0.8);
+        border: 1px solid var(--border-soft); letter-spacing: 1px;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .casio-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .casio-btn {
+        background: var(--bg-3); color: var(--text-1); border: 1px solid var(--border-soft);
+        padding: 10px 0; font-family: var(--font-mono); font-size: 15px; font-weight: 500; border-radius: var(--r-sm);
+        cursor: pointer; transition: all 0.1s; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+    .casio-btn:active { transform: translateY(2px); background: var(--bg-4); }
+    .casio-btn:hover { background: var(--bg-4); border-color: var(--border-mid); }
+    .casio-btn.clear { background: rgba(232,85,85,.15); color: var(--red); border-color: rgba(232,85,85,.3); }
+    .casio-btn.clear:hover { background: var(--red); color: #fff; }
+    .casio-btn.equal { background: linear-gradient(135deg, var(--blue), #2563eb); grid-column: span 2; border: none; font-weight: 700; color: white; box-shadow: 0 4px 15px var(--blue-glow); }
+    .casio-btn.equal:hover { filter: brightness(1.1); }
+
+    .casio-widget-icon {
+        position: fixed; bottom: 25px; right: 25px; width: 60px; height: 60px;
+        background: var(--bg-2); backdrop-filter: blur(15px);
+        color: var(--blue); border: 1px solid var(--border-hi); border-radius: 50%;
+        display: none; justify-content: center; align-items: center; cursor: pointer; font-size: 24px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.6); z-index: 1000; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .casio-widget-icon:hover { transform: scale(1.1) rotate(5deg); background: var(--bg-3); box-shadow: 0 0 20px var(--blue-glow); }
+
+    /* ================================================
+       RESPONSIVE
+    ================================================ */
+    @media (max-width: 1100px) { .theory-panel { width: 340px; } }
+    @media (max-width: 860px) {
+        .content-layout { flex-direction: column; }
+        .theory-panel { width: 100%; max-height: 50vh; }
+        .admin-cols { grid-template-columns: 1fr; }
+        .page { padding: 14px 14px; }
+        .nav-inner { padding: 0 14px; }
+        .two-col { grid-template-columns: 1fr; }
+    }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-inner">
+        <ul class="nav-list">
+            <li class="nav-item">
+                <a href="trangchu.html" class="nav-link">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                        <path d="M2 7L8 2l6 5v7h-4v-4H6v4H2V7z"/>
+                    </svg>
+                    Trang Chủ
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="ngonngulaptrinh.html" class="nav-link">Ngôn Ngữ Lập Trình</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link active">
+                    Văn Hóa
+                    <svg class="nav-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 6l4 4 4-4"/>
+                    </svg>
+                </a>
+                <div class="dropdown">
+                    <a href="#" class="dd-item" onclick="switchSubject('toan')"><span>📐</span> Toán Học</a>
+                    <a href="#" class="dd-item" onclick="switchSubject('ly')"><span>⚛️</span> Vật Lý</a>
+                    <a href="#" class="dd-item" onclick="switchSubject('hoa')"><span>🧪</span> Hóa Học</a>
+                    <div class="dd-divider"></div>
+                    <a href="#" class="dd-item" onclick="switchSubject('van')"><span>✍️</span> Ngữ Văn</a>
+                </div>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<div class="page">
+
+    <details class="admin-wrap" open>
+        <summary class="admin-summary">
+            <div class="admin-left">
+                <div class="admin-ico">🛠️</div>
+                <div>
+                    <div class="admin-title-text">
+                        Bảng Biên Soạn — <span id="current-panel-lang">TOÁN HỌC</span>
+                    </div>
+                    <div class="admin-sub">Thêm lý thuyết và bài tập vào hệ thống</div>
+                </div>
+            </div>
+            <div class="hint-text">
+                <span class="lang-pill" id="badge-lang">TOÁN HỌC</span>
+                <span>↕ Ẩn / Hiện</span>
+            </div>
+        </summary>
+
+        <div class="admin-body">
+            
+            <div class="symbol-toolbar">
+                <div class="symbol-hint">
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM7.5 4h1v5h-1V4zm0 6h1v1h-1v-1z"/></svg>
+                    Mẹo: Click vào ô nhập liệu bên dưới trước khi bấm chèn ký hiệu!
+                </div>
+                <div class="symbol-group">
+                    <span>1. Toán Học</span>
+                    <button class="symbol-btn" onclick="insertSymbol('∀')">∀</button>
+                    <button class="symbol-btn" onclick="insertSymbol('∃')">∃</button>
+                    <button class="symbol-btn" onclick="insertSymbol('∈')">∈</button>
+                    <button class="symbol-btn" onclick="insertSymbol('⊂')">⊂</button>
+                    <button class="symbol-btn" onclick="insertSymbol('∩')">∩</button>
+                    <button class="symbol-btn" onclick="insertSymbol('∪')">∪</button>
+                    <button class="symbol-btn" onclick="insertSymbol('∅')">∅</button>
+                    <button class="symbol-btn" onclick="insertSymbol('⇒')">⇒</button>
+                    <button class="symbol-btn" onclick="insertSymbol('⇔')">⇔</button>
+                    <button class="symbol-btn" onclick="insertSymbol('ℝ')">ℝ</button>
+                    <button class="symbol-btn" onclick="insertSymbol('∫')">∫</button>
+                    <button class="symbol-btn" onclick="insertSymbol('∑')">∑</button>
+                    <button class="symbol-btn" onclick="insertSymbol('lim')">lim</button>
+                    <button class="symbol-btn" onclick="insertSymbol('∞')">∞</button>
+                    <button class="symbol-btn" onclick="insertSymbol('√')">√</button>
+                    <button class="symbol-btn" onclick="insertSymbol('π')">π</button>
+                    <button class="symbol-btn" onclick="insertSymbol('∠')">∠</button>
+                    <button class="symbol-btn" onclick="insertSymbol('∆')">∆</button>
+                </div>
+                <div class="symbol-group">
+                    <span>2. Lý / Hóa / Mũ</span>
+                    <button class="symbol-btn" onclick="insertSymbol('λ')">λ</button>
+                    <button class="symbol-btn" onclick="insertSymbol('ω')">ω</button>
+                    <button class="symbol-btn" onclick="insertSymbol('Ω')">Ω</button>
+                    <button class="symbol-btn" onclick="insertSymbol('ρ')">ρ</button>
+                    <button class="symbol-btn" onclick="insertSymbol('Φ')">Φ</button>
+                    <button class="symbol-btn" onclick="insertSymbol('⇄')">⇄</button>
+                    <button class="symbol-btn" onclick="insertSymbol('⇌')">⇌</button>
+                    <button class="symbol-btn" onclick="insertSymbol('↑')">↑</button>
+                    <button class="symbol-btn" onclick="insertSymbol('↓')">↓</button>
+                    <button class="symbol-btn" onclick="insertSymbol('t°')">t°</button>
+                    <button class="symbol-btn" onclick="insertSymbol('²')">²</button>
+                    <button class="symbol-btn" onclick="insertSymbol('³')">³</button>
+                    <button class="symbol-btn" onclick="insertSymbol('ⁿ')">ⁿ</button>
+                    <button class="symbol-btn" onclick="insertSymbol('₀')">₀</button>
+                    <button class="symbol-btn" onclick="insertSymbol('₁')">₁</button>
+                    <button class="symbol-btn" onclick="insertSymbol('₂')">₂</button>
+                    <button class="symbol-btn" onclick="insertSymbol('ₓ')">ₓ</button>
+                </div>
+            </div>
+
+            <div class="admin-cols">
+                <div class="admin-col">
+                    <div class="col-label">1. Thêm Đoạn Lý Thuyết</div>
+
+                    <div class="fg">
+                        <label class="fl">Nội dung kiến thức / Công thức</label>
+                        <textarea class="ft" id="input-theory" placeholder="Nhập định nghĩa, công thức, ví dụ minh họa..."></textarea>
+                    </div>
+
+                    <div class="fg">
+                        <label class="fl">Ảnh minh họa (tùy chọn)</label>
+                        <input type="file" id="input-theory-file" accept="image/*" class="file-real" onchange="updateFileName(this)">
+                        <label for="input-theory-file" class="file-btn">
+                            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                                <path d="M14 10v2a2 2 0 01-2 2H4a2 2 0 01-2-2v-2M8 2v8M5 5l3-3 3 3"/>
+                            </svg>
+                            Chọn ảnh từ máy tính…
+                        </label>
+                        <div class="file-info" id="file-name-display">Chưa chọn file nào</div>
+                    </div>
+
+                    <button class="btn btn-green" onclick="saveTheory()">
+                        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M2 8h12M8 3l5 5-5 5"/>
+                        </svg>
+                        Lưu Đoạn Lý Thuyết
+                    </button>
+                </div>
+
+                <div class="admin-col">
+                    <div class="col-label">2. Thêm Bài Tập Mới</div>
+
+                    <div class="fg">
+                        <label class="fl">Loại câu hỏi</label>
+                        <select class="fs" id="input-q-type" onchange="toggleQTypeFields()">
+                            <option value="tracnghiem">Trắc Nghiệm (4 lựa chọn)</option>
+                            <option value="tuluan">Tự Luận (Điền đáp án)</option>
+                        </select>
+                    </div>
+
+                    <div class="fg">
+                        <label class="fl">Nội dung đề bài</label>
+                        <input type="text" class="fi" id="input-q-text" placeholder="Nhập câu hỏi hoặc bài toán...">
+                    </div>
+
+                    <div id="tn-fields">
+                        <div class="fg">
+                            <label class="fl ok">✓ Đáp án đúng (A)</label>
+                            <input type="text" class="fi" id="opt-a" placeholder="Đáp án chính xác">
+                        </div>
+                        <div class="two-col">
+                            <div class="fg">
+                                <label class="fl">Đáp án sai (B)</label>
+                                <input type="text" class="fi" id="opt-b" placeholder="Bẫy 1">
+                            </div>
+                            <div class="fg">
+                                <label class="fl">Đáp án sai (C)</label>
+                                <input type="text" class="fi" id="opt-c" placeholder="Bẫy 2">
+                            </div>
+                        </div>
+                        <div class="fg">
+                            <label class="fl">Đáp án sai (D)</label>
+                            <input type="text" class="fi" id="opt-d" placeholder="Bẫy 3">
+                        </div>
+                    </div>
+
+                    <div class="fg" id="tl-fields" style="display:none;">
+                        <label class="fl ok">Đáp án chuẩn hệ thống</label>
+                        <input type="text" class="fi" id="opt-essay" placeholder="Nhập đáp án chính xác...">
+                    </div>
+
+                    <button class="btn btn-blue" onclick="addQuestion()">
+                        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2">
+                            <path d="M8 2v12M2 8h12"/>
+                        </svg>
+                        Thêm Vào Hệ Thống
+                    </button>
+                </div>
+            </div>
+        </div>
+    </details>
+
+    <button id="btn-show-theory" onclick="toggleTheoryVisibility()">
+        📖 Hiện Lý Thuyết
+    </button>
+
+    <div class="content-layout">
+
+        <div class="theory-panel" id="theory-section-element">
+            <div class="theory-hdr">
+                <div class="theory-hdr-left">
+                    <div class="theory-ico">📚</div>
+                    <div>
+                        <div class="theory-htitle">Lý Thuyết & Công Thức</div>
+                        <div class="subject-badge" id="subject-title">TOÁN HỌC</div>
+                    </div>
+                </div>
+                <button class="btn btn-ghost" onclick="toggleTheoryVisibility()" style="font-size:12px; padding:6px 12px;">
+                    ◀ Ẩn
+                </button>
+            </div>
+            <div class="theory-scroll">
+                <div id="theory-container"></div>
+            </div>
+        </div>
+
+        <div class="practice-col">
+
+            <div class="card">
+                <div class="card-hdr">
+                    <div class="card-ico blue">📝</div>
+                    <div>
+                        <div class="card-title">Bài Tập Vận Dụng</div>
+                        <div class="card-sub">Hoàn thành tất cả câu hỏi bên dưới</div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="quiz-container"></div>
+                </div>
+                <div class="quiz-actions" id="quiz-actions">
+                    <button class="btn btn-green btn-lg" onclick="gradeAllVH()">🏆 Nộp Bài & Chấm Điểm</button>
+                    <button class="btn btn-ghost btn-lg" onclick="resetAllVH()">🔄 Làm Lại Từ Đầu</button>
+                    <div class="score-out" id="score-summary-vh"></div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="casio-widget-icon" id="casio-icon" onclick="minimizeCasio(false)">🧮</div>
+
+<div class="casio-calculator" id="casio-main">
+    <div class="casio-header" id="casio-drag-bar">
+        <span>CASIO FX-MÔ PHỎNG</span>
+        <button class="casio-min-btn" onclick="minimizeCasio(true)"></button>
+    </div>
+    <div class="casio-screen" id="screen">0</div>
+    <div class="casio-grid">
+        <button class="casio-btn" onclick="pressCalc('Math.sqrt(')">√</button>
+        <button class="casio-btn clear" onclick="clearCalc()">AC</button>
+        <button class="casio-btn" onclick="pressCalc('(')">(</button>
+        <button class="casio-btn" onclick="pressCalc(')')">)</button>
+        
+        <button class="casio-btn" onclick="pressCalc('7')">7</button>
+        <button class="casio-btn" onclick="pressCalc('8')">8</button>
+        <button class="casio-btn" onclick="pressCalc('9')">9</button>
+        <button class="casio-btn" onclick="pressCalc('/')">÷</button>
+        
+        <button class="casio-btn" onclick="pressCalc('4')">4</button>
+        <button class="casio-btn" onclick="pressCalc('5')">5</button>
+        <button class="casio-btn" onclick="pressCalc('6')">6</button>
+        <button class="casio-btn" onclick="pressCalc('*')">×</button>
+        
+        <button class="casio-btn" onclick="pressCalc('1')">1</button>
+        <button class="casio-btn" onclick="pressCalc('2')">2</button>
+        <button class="casio-btn" onclick="pressCalc('3')">3</button>
+        <button class="casio-btn" onclick="pressCalc('-')">-</button>
+        
+        <button class="casio-btn" onclick="pressCalc('0')">0</button>
+        <button class="casio-btn" onclick="pressCalc('.')">.</button>
+        <button class="casio-btn equal" onclick="calculateResult()">=</button>
+    </div>
+</div>
+
+<script>
+    let currentSub = 'toan';
+    const subNames = { toan: 'TOÁN HỌC', ly: 'VẬT LÝ', hoa: 'HÓA HỌC', van: 'NGỮ VĂN' };
+    let lastFocusedInput = null;
+
+    document.addEventListener('focusin', (e) => {
+        if(e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+            lastFocusedInput = e.target;
+        }
+    });
+
+    function insertSymbol(sym) {
+        if(lastFocusedInput) {
+            let start = lastFocusedInput.selectionStart;
+            let end = lastFocusedInput.selectionEnd;
+            let text = lastFocusedInput.value;
+            lastFocusedInput.value = text.substring(0, start) + sym + text.substring(end);
+            lastFocusedInput.focus();
+            lastFocusedInput.setSelectionRange(start + sym.length, start + sym.length);
+        } else {
+            alert("Vui lòng click chuột vào một ô nhập liệu (ô đề bài hoặc ô lý thuyết...) trước khi bấm chọn ký hiệu!");
+        }
+    }
+
+    function getFormattedTime() {
+        const n = new Date();
+        return n.toLocaleTimeString('vi-VN') + ' · ' + n.toLocaleDateString('vi-VN');
+    }
+
+    function updateFileName(input) {
+        document.getElementById('file-name-display').textContent =
+            input.files[0] ? `📎 ${input.files[0].name}` : 'Chưa chọn file nào';
+    }
+
+    function toggleQTypeFields() {
+        const t = document.getElementById('input-q-type').value;
+        document.getElementById('tn-fields').style.display = t === 'tracnghiem' ? 'block' : 'none';
+        document.getElementById('tl-fields').style.display = t === 'tuluan'     ? 'block' : 'none';
+    }
+
+    function toggleTheoryVisibility() {
+        const p = document.getElementById('theory-section-element');
+        const b = document.getElementById('btn-show-theory');
+        if (p.classList.contains('hidden')) {
+            p.classList.remove('hidden');
+            b.style.display = 'none';
+        } else {
+            p.classList.add('hidden');
+            b.style.display = 'flex';
+        }
+    }
+
+    function switchSubject(sub) {
+        currentSub = sub;
+        const u = subNames[sub];
+        document.getElementById('current-panel-lang').innerText = u;
+        document.getElementById('badge-lang').innerText = u;
+        document.getElementById('subject-title').innerText = u;
+        document.getElementById('input-theory').value = '';
+        document.getElementById('input-theory-file').value = '';
+        document.getElementById('file-name-display').textContent = 'Chưa chọn file nào';
+        loadData();
+    }
+
+    function loadData() {
+        /* ---- Theory ---- */
+        const tList = JSON.parse(localStorage.getItem(`vh_theory_arr_${currentSub}`)) || [];
+        const tc = document.getElementById('theory-container');
+        if (!tList.length) {
+            tc.innerHTML = `<div class="empty"><div class="empty-emoji">📭</div>
+                <div class="empty-msg">Chưa có lý thuyết/công thức nào.<br>Thêm từ bảng biên soạn bên trên.</div></div>`;
+        } else {
+            tc.innerHTML = '';
+            tList.forEach((item, i) => {
+                const imgHtml = item.image
+                    ? `<img src="${item.image}" class="theory-img" alt="Minh họa">`
+                    : '';
+                tc.innerHTML += `
+                    <div class="theory-block" style="animation-delay:${i * 0.04}s">
+                        <button class="btn btn-del theory-del" onclick="deleteTheoryItem(${i})">🗑 Xóa</button>
+                        <p class="theory-text">${item.text}</p>
+                        ${imgHtml}
+                        <div class="theory-ts">🕒 ${item.time}</div>
+                    </div>`;
+            });
+        }
+
+        /* ---- Questions ---- */
+        const qs = JSON.parse(localStorage.getItem(`vh_questions_${currentSub}`)) || [];
+        const qc = document.getElementById('quiz-container');
+        const qa = document.getElementById('quiz-actions');
+        document.getElementById('score-summary-vh').innerHTML = '';
+        qa.style.display = qs.length ? 'flex' : 'none';
+
+        if (!qs.length) {
+            qc.innerHTML = `<div class="empty"><div class="empty-emoji">🗂️</div>
+                <div class="empty-msg">Chưa có câu hỏi nào.<br>Tạo bài tập từ bảng biên soạn bên trên.</div></div>`;
+        } else {
+            qc.innerHTML = '';
+            qs.forEach((q, i) => {
+                let html = `
+                    <div class="quiz-item" id="item_${i}" style="animation-delay:${i * 0.05}s">
+                        <button class="btn btn-del quiz-del" onclick="deleteQuestion(${i})">🗑 Xóa</button>
+                        <div class="quiz-num">CÂU ${i + 1}</div>
+                        <div class="quiz-q">${q.text}</div>
+                        <div class="quiz-ts">📅 ${q.time || ''}</div>`;
+
+                if (q.type === 'tracnghiem') {
+                    const opts = [
+                        { k: 'A', v: q.a }, { k: 'B', v: q.b },
+                        { k: 'C', v: q.c }, { k: 'D', v: q.d }
+                    ].filter(o => o.v);
+                    html += `<div class="options">`;
+                    opts.forEach(o => {
+                        html += `
+                            <div class="opt-wrap">
+                                <input type="radio" name="q_${i}" id="q${i}_${o.k}" value="${o.v}">
+                                <label class="opt-lbl" for="q${i}_${o.k}">
+                                    <span class="opt-ltr">${o.k}</span>${o.v}
+                                </label>
+                            </div>`;
+                    });
+                    html += `</div>`;
+                } else {
+                    html += `<input type="text" id="ans_${i}" class="essay-in" placeholder="Nhập đáp án của bạn...">`;
+                }
+                html += `<div class="feedback" id="fb_${i}"></div></div>`;
+                qc.innerHTML += html;
+            });
+        }
+    }
+
+    function saveTheory() {
+        const content = document.getElementById('input-theory').value.trim();
+        if (!content) return alert('Vui lòng nhập nội dung lý thuyết/công thức!');
+        const file = document.getElementById('input-theory-file').files[0];
+        if (file) {
+            if (file.size > 2 * 1024 * 1024) return alert('Ảnh quá lớn! Vui lòng chọn ảnh dưới 2MB.');
+            const r = new FileReader();
+            r.onloadend = () => doSaveTheory(content, r.result);
+            r.readAsDataURL(file);
+        } else {
+            doSaveTheory(content, '');
+        }
+    }
+
+    function doSaveTheory(content, imgData) {
+        const key = `vh_theory_arr_${currentSub}`;
+        const list = JSON.parse(localStorage.getItem(key)) || [];
+        list.push({ text: content, image: imgData, time: getFormattedTime() });
+        try {
+            localStorage.setItem(key, JSON.stringify(list));
+            document.getElementById('input-theory').value = '';
+            document.getElementById('input-theory-file').value = '';
+            document.getElementById('file-name-display').textContent = 'Chưa chọn file nào';
+            loadData();
+        } catch {
+            alert('Không thể lưu! Bộ nhớ đã đầy, hãy xóa bớt dữ liệu cũ chứa ảnh lớn.');
+        }
+    }
+
+    function deleteTheoryItem(i) {
+        if (!confirm('Xóa đoạn lý thuyết này?')) return;
+        const key = `vh_theory_arr_${currentSub}`;
+        const list = JSON.parse(localStorage.getItem(key)) || [];
+        list.splice(i, 1);
+        localStorage.setItem(key, JSON.stringify(list));
+        loadData();
+    }
+
+    function addQuestion() {
+        const type = document.getElementById('input-q-type').value;
+        const text = document.getElementById('input-q-text').value.trim();
+        if (!text) return alert('Vui lòng nhập đề bài!');
+        const key = `vh_questions_${currentSub}`;
+        const qs = JSON.parse(localStorage.getItem(key)) || [];
+        const nq = { type, text, time: getFormattedTime() };
+        if (type === 'tracnghiem') {
+            nq.a = document.getElementById('opt-a').value.trim();
+            nq.b = document.getElementById('opt-b').value.trim();
+            nq.c = document.getElementById('opt-c').value.trim();
+            nq.d = document.getElementById('opt-d').value.trim();
+            if (!nq.a || !nq.b) return alert('Cần nhập đáp án đúng (A) và ít nhất một đáp án sai!');
+        } else {
+            nq.correct = document.getElementById('opt-essay').value.trim();
+            if (!nq.correct) return alert('Hãy nhập đáp án đúng!');
+        }
+        qs.push(nq);
+        localStorage.setItem(key, JSON.stringify(qs));
+        ['input-q-text','opt-a','opt-b','opt-c','opt-d','opt-essay'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = '';
+        });
+        loadData();
+    }
+
+    function gradeAllVH() {
+        const qs = JSON.parse(localStorage.getItem(`vh_questions_${currentSub}`)) || [];
+        let correct = 0;
+        qs.forEach((q, i) => {
+            const fb = document.getElementById(`fb_${i}`);
+            fb.className = 'feedback show';
+            if (q.type === 'tracnghiem') {
+                const sel = document.querySelector(`input[name="q_${i}"]:checked`);
+                if (!sel) { fb.className += ' warn'; fb.innerText = '⚠️ Bạn bỏ trống câu này!'; }
+                else if (sel.value === q.a) { correct++; fb.className += ' correct'; fb.innerText = '✅ Chính xác!'; }
+                else { fb.className += ' wrong'; fb.innerText = `❌ Sai. Đáp án đúng: ${q.a}`; }
+            } else {
+                const ans = (document.getElementById(`ans_${i}`)?.value || '').trim().toLowerCase();
+                if (!ans) { fb.className += ' warn'; fb.innerText = '⚠️ Bạn chưa điền câu trả lời!'; }
+                else if (ans === q.correct.trim().toLowerCase()) { correct++; fb.className += ' correct'; fb.innerText = '✅ Chính xác!'; }
+                else { fb.className += ' wrong'; fb.innerText = `❌ Chưa khớp. Đáp án chuẩn: ${q.correct}`; }
+            }
+        });
+        document.getElementById('score-summary-vh').innerHTML =
+            `🏆 Kết quả: <span class="score-hi">${correct}/${qs.length}</span>`;
+    }
+
+    function resetAllVH() { loadData(); }
+
+    function deleteQuestion(i) {
+        if (!confirm('Xóa vĩnh viễn câu hỏi này?')) return;
+        const key = `vh_questions_${currentSub}`;
+        const qs = JSON.parse(localStorage.getItem(key)) || [];
+        qs.splice(i, 1);
+        localStorage.setItem(key, JSON.stringify(qs));
+        loadData();
+    }
+
+    /* CASIO LOGIC & DRAG */
+    let expr = "";
+    function pressCalc(v) { expr += v; document.getElementById('screen').innerText = expr; }
+    function clearCalc() { expr = ""; document.getElementById('screen').innerText = "0"; }
+    function calculateResult() {
+        try {
+            let res = eval(expr);
+            document.getElementById('screen').innerText = res;
+            expr = res.toString();
+        } catch { document.getElementById('screen').innerText = "Error"; expr = ""; }
+    }
+
+    function minimizeCasio(shouldMinimize) {
+        document.getElementById('casio-main').style.display = shouldMinimize ? 'none' : 'block';
+        document.getElementById('casio-icon').style.display = shouldMinimize ? 'flex' : 'none';
+    }
+
+    const dragBox = document.getElementById('casio-main');
+    const dragBar = document.getElementById('casio-drag-bar');
+    let activeDrag = false, currentX = 0, currentY = 0, initialX, initialY, xOffset = 0, yOffset = 0;
+
+    dragBar.addEventListener('mousedown', dragStart);
+    document.addEventListener('mousemove', dragEvent);
+    document.addEventListener('mouseup', dragEnd);
+
+    function dragStart(e) {
+        initialX = e.clientX - xOffset;
+        initialY = e.clientY - yOffset;
+        if (e.target === dragBar || dragBar.contains(e.target)) { activeDrag = true; }
+    }
+    function dragEvent(e) {
+        if (activeDrag) {
+            e.preventDefault();
+            currentX = e.clientX - initialX;
+            currentY = e.clientY - initialY;
+            xOffset = currentX;
+            yOffset = currentY;
+            dragBox.style.transform = `translate(${currentX}px, ${currentY}px)`;
+        }
+    }
+    function dragEnd() { activeDrag = false; }
+
+    window.onload = loadData;
+</script>
+</body>
+</html>

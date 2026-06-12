@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Học Tập Tổng Hợp</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+    /* ================================================
+       ROOT & RESET
+    ================================================ */
+    :root {
+        --bg-0:       #060b12;
+        --bg-1:       #0b1220;
+        --bg-2:       #101827;
+        --bg-3:       #15202f;
+        --bg-4:       #1b2a3a;
+        --border-soft:#1c2d3f;
+        --border-mid: #243549;
+        --border-hi:  #2e4560;
+        --text-1:     #dce9f5;
+        --text-2:     #8ba5be;
+        --text-3:     #4d6478;
+        --blue:       #4d9de0;
+        --blue-dim:   rgba(77,157,224,.18);
+        --blue-glow:  rgba(77,157,224,.28);
+        --green:      #1fc89a;
+        --green-dim:  rgba(31,200,154,.15);
+        --green-glow: rgba(31,200,154,.25);
+        --amber:      #f0a830;
+        --amber-dim:  rgba(240,168,48,.15);
+        --red:        #e85555;
+        --red-dim:    rgba(232,85,85,.15);
+        --red-glow:   rgba(232,85,85,.25);
+        --purple:     #9b72ef;
+        --purple-dim: rgba(155,114,239,.15);
+        --r-sm: 6px;  --r-md: 10px;  --r-lg: 14px;  --r-xl: 18px;
+        --shadow:  0 8px 32px rgba(0,0,0,.55);
+        --shadow-sm: 0 2px 10px rgba(0,0,0,.4);
+        --font-sans:    'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        --font-mono:    'Consolas', monospace;
+        --t: .18s ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+        font-family: var(--font-sans);
+        background-color: var(--bg-0);
+        color: var(--text-1);
+        min-height: 100vh;
+        line-height: 1.6;
+        background-image: radial-gradient(circle, #1b2d40 1px, transparent 1px);
+        background-size: 26px 26px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg-1); }
+    ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--blue); }
+
+    /* ================================================
+       NAVBAR
+    ================================================ */
+    .navbar {
+        position: sticky; top: 0; z-index: 999;
+        background: rgba(6,11,18,.85);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border-soft);
+    }
+    .nav-inner {
+        max-width: 1440px; margin: 0 auto;
+        padding: 0 28px; display: flex; align-items: center; justify-content: center;
+        height: 58px; gap: 24px;
+    }
+    .nav-list { list-style: none; display: flex; gap: 2px; align-items: center; }
+    .nav-item { position: relative; }
+    .nav-link {
+        display: flex; align-items: center; gap: 6px;
+        padding: 7px 13px; border-radius: var(--r-sm);
+        color: var(--text-2); text-decoration: none;
+        font-size: 14px; font-weight: 500;
+        transition: var(--t); cursor: pointer; white-space: nowrap;
+    }
+    .nav-link:hover { color: var(--text-1); background: var(--bg-3); }
+    .nav-link.active { color: var(--blue); background: var(--blue-dim); }
+    .nav-chevron { width: 12px; height: 12px; transition: transform var(--t); flex-shrink: 0; }
+    .nav-item:hover .nav-chevron { transform: rotate(180deg); }
+    
+    .dropdown {
+        display: none; position: absolute; top: calc(100% + 6px); left: 0;
+        min-width: 210px; background: var(--bg-2);
+        border: 1px solid var(--border-soft); border-radius: var(--r-md);
+        padding: 6px; box-shadow: var(--shadow);
+        animation: menuDrop .18s ease;
+    }
+    @keyframes menuDrop { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+    .nav-item:hover .dropdown { display: block; }
+    .dd-item {
+        display: flex; align-items: center; gap: 10px;
+        padding: 9px 12px; border-radius: var(--r-sm);
+        color: var(--text-2); text-decoration: none;
+        font-size: 13px; transition: var(--t);
+    }
+    .dd-item:hover { color: var(--text-1); background: var(--bg-4); }
+    .dd-chip {
+        margin-left: auto; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 20px;
+        font-family: var(--font-mono); background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(77,157,224,.25);
+    }
+    .dd-divider { height: 1px; background: var(--border-soft); margin: 4px 0; }
+
+    /* ================================================
+       PAGE CONTENT (HOME SPECIFIC)
+    ================================================ */
+    .container { 
+        max-width: 1000px; margin: 50px auto; padding: 0 24px; 
+        display: flex; flex-direction: column; gap: 30px; flex: 1;
+    }
+
+    .welcome-card {
+        background: var(--bg-2); border: 1px solid var(--border-soft);
+        border-radius: var(--r-xl); box-shadow: var(--shadow);
+        padding: 60px 40px; text-align: center;
+        animation: fadeUp .4s ease;
+    }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(15px); } to { opacity:1; transform:translateY(0); } }
+
+    .welcome-card h1 {
+        font-family: var(--font-display); font-weight: 800; font-size: 32px; color: var(--text-1);
+        margin-bottom: 16px;
+    }
+    .welcome-card p {
+        font-size: 16px; color: var(--text-2); max-width: 700px; margin: 0 auto; line-height: 1.7;
+    }
+
+    /* ĐỊNH DẠNG KHU VỰC HỎI ĐÁP ĐƯỢC THÊM VÀO */
+    .qa-card {
+        background: var(--bg-2); border: 1px solid var(--border-soft);
+        border-radius: var(--r-xl); padding: 30px; box-shadow: var(--shadow);
+        animation: fadeUp .45s ease; display: flex; flex-direction: column; gap: 16px;
+    }
+    .qa-title { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--text-1); }
+    .qa-list { list-style: none; display: flex; flex-direction: column; gap: 10px; max-height: 250px; overflow-y: auto; padding-right: 5px; }
+    .qa-item { background: var(--bg-3); border: 1px solid var(--border-soft); padding: 12px 16px; border-radius: var(--r-md); font-size: 14px; color: var(--text-1); word-break: break-word; }
+    .qa-form { display: flex; gap: 12px; }
+    .qa-input { flex: 1; background: var(--bg-3); border: 1px solid var(--border-mid); border-radius: var(--r-sm); padding: 12px 16px; color: var(--text-1); font-family: var(--font-sans); font-size: 14px; outline: none; transition: var(--t); }
+    .qa-input:focus { border-color: var(--blue); box-shadow: 0 0 8px var(--blue-glow); }
+    .qa-btn { background: var(--blue); color: var(--bg-0); border: none; border-radius: var(--r-sm); padding: 0 24px; font-weight: 700; font-size: 14px; cursor: pointer; transition: var(--t); }
+    .qa-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+
+    .grid-sections {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+        animation: fadeUp .5s ease;
+    }
+    
+    .card-feature {
+        background: var(--bg-1); border: 1px solid var(--border-soft);
+        border-radius: var(--r-xl); padding: 35px;
+        text-decoration: none; display: flex; flex-direction: column; gap: 16px;
+        transition: var(--t); position: relative; overflow: hidden;
+    }
+    .card-feature:hover {
+        background: var(--bg-2); border-color: var(--border-mid);
+        transform: translateY(-4px); box-shadow: var(--shadow);
+    }
+    
+    .cf-icon {
+        width: 58px; height: 58px; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center; font-size: 26px;
+    }
+    .card-feature.it .cf-icon { background: var(--blue-dim); border: 1px solid rgba(77,157,224,.25); }
+    .card-feature.vh .cf-icon { background: var(--green-dim); border: 1px solid rgba(31,200,154,.25); }
+
+    .cf-title { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: var(--text-1); }
+    .cf-desc { font-size: 14px; color: var(--text-3); line-height: 1.6; }
+
+    /* ================================================
+       RESPONSIVE
+    ================================================ */
+    @media (max-width: 860px) {
+        .grid-sections { grid-template-columns: 1fr; }
+        .welcome-card { padding: 40px 20px; }
+        .welcome-card h1 { font-size: 24px; }
+        .qa-form { flex-direction: column; }
+        .qa-btn { padding: 12px; }
+    }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-inner">
+            <ul class="nav-list">
+                <li class="nav-item">
+                    <a href="trangchu.html" class="nav-link active">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6">
+                            <path d="M2 7L8 2l6 5v7h-4v-4H6v4H2V7z"/>
+                        </svg>
+                        Trang Chủ
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="ngonngulaptrinh.html" class="nav-link">
+                        Ngôn Ngữ Lập Trình
+                        <svg class="nav-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 6l4 4 4-4"/>
+                        </svg>
+                    </a>
+                    <div class="dropdown">
+                        <a href="ngonngulaptrinh.html?subject=html" class="dd-item"><span>🌐</span> HTML <span class="dd-chip">WEB</span></a>
+                        <a href="ngonngulaptrinh.html?subject=css" class="dd-item"><span>🎨</span> CSS <span class="dd-chip">WEB</span></a>
+                        <a href="ngonngulaptrinh.html?subject=js" class="dd-item"><span>⚡</span> JavaScript <span class="dd-chip">JS</span></a>
+                        <div class="dd-divider"></div>
+                        <a href="ngonngulaptrinh.html?subject=c" class="dd-item"><span>🔷</span> Ngôn ngữ C</a>
+                        <a href="ngonngulaptrinh.html?subject=cpp" class="dd-item"><span>🔶</span> Ngôn ngữ C++</a>
+                        <a href="ngonngulaptrinh.html?subject=csharp" class="dd-item"><span>💜</span> Ngôn ngữ C#</a>
+                        <div class="dd-divider"></div>
+                        <a href="ngonngulaptrinh.html?subject=anm" class="dd-item"><span>🔒</span> An Ninh Mạng</a>
+                        <a href="ngonngulaptrinh.html?subject=backend" class="dd-item"><span>⚙️</span> Backend</a>
+                        <a href="ngonngulaptrinh.html?subject=frontend" class="dd-item"><span>🖥️</span> Frontend</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="vanhoa.html" class="nav-link">
+                        Văn Hóa
+                        <svg class="nav-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 6l4 4 4-4"/>
+                        </svg>
+                    </a>
+                    <div class="dropdown">
+                        <a href="vanhoa.html?subject=toan" class="dd-item"><span>📐</span> Toán Học</a>
+                        <a href="vanhoa.html?subject=ly" class="dd-item"><span>⚛️</span> Vật Lý</a>
+                        <a href="vanhoa.html?subject=hoa" class="dd-item"><span>🧪</span> Hóa Học</a>
+                        <div class="dd-divider"></div>
+                        <a href="vanhoa.html?subject=van" class="dd-item"><span>✍️</span> Ngữ Văn</a>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        
+        <div class="welcome-card">
+            <h1>Chào Mừng Bạn Đến Với Nền Tảng Tự Học</h1>
+            <p>Hệ thống không gian học tập hiện đại tích hợp biên soạn lý thuyết, làm bài tập trắc nghiệm, tự luận. Trải nghiệm trình biên dịch code trực tiếp và mô phỏng máy tính khoa học ngay trên trình duyệt của bạn.</p>
+        </div>
+
+        <div class="qa-card">
+            <div class="qa-title">💬 Khung Hỏi Đáp & Thảo Luận Chung</div>
+            <ul class="qa-list" id="list-cau-hoi">
+                <li class="qa-item" style="color: var(--text-3); text-align: center;">Đang tải các câu hỏi từ hệ thống...</li>
+            </ul>
+            <div class="qa-form">
+                <input type="text" id="noi-dung-cau-hoi" class="qa-input" placeholder="Nhập câu hỏi của bạn tại đây...">
+                <button id="btn-gui" class="qa-btn">Gửi Câu Hỏi</button>
+            </div>
+        </div>
+
+        <div class="grid-sections">
+            <a href="ngonngulaptrinh.html" class="card-feature it">
+                <div class="cf-icon">💻</div>
+                <div class="cf-title">Khối Lập Trình & CNTT</div>
+                <div class="cf-desc">Khám phá lý thuyết, thực hành viết code và kiểm tra kiến thức về các ngôn ngữ lập trình đa dụng, An ninh mạng và phát triển Web toàn diện.</div>
+            </a>
+            
+            <a href="vanhoa.html" class="card-feature vh">
+                <div class="cf-icon">📚</div>
+                <div class="cf-title">Khối Văn Hóa Phổ Thông</div>
+                <div class="cf-desc">Ôn luyện kiến thức các môn Toán, Lý, Hóa, Văn với thanh công cụ chèn ký tự đặc biệt nhanh chóng và tích hợp máy tính Casio trực quan.</div>
+            </a>
+        </div>
+
+    </div>
+
+    <script type="module">
+        // Import các hàm cần thiết từ CDN trực tiếp cho Web tĩnh
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        // Sử dụng thông tin cấu hình tài khoản Firebase của bạn cung cấp
+        const firebaseConfig = {
+            apiKey: "AIzaSyC3TnKk_TD7lp2PSFTVQqd9kZtKDKY4MAg",
+            authDomain: "ontap-5bf70.firebaseapp.com",
+            projectId: "ontap-5bf70",
+            storageBucket: "ontap-5bf70.firebasestorage.app",
+            messagingSenderId: "403599146582",
+            appId: "1:403599146582:web:3e22cf7c6e65c5619205f7",
+            measurementId: "G-GKKEZGR2PF"
+        };
+
+        // Khởi tạo ứng dụng
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Lấy các thẻ HTML để tương tác
+        const btnGui = document.getElementById('btn-gui');
+        const inputCauHoi = document.getElementById('noi-dung-cau-hoi');
+        const listUl = document.getElementById('list-cau-hoi');
+
+        // Hành động khi nhấn nút "Gửi Câu Hỏi"
+        btnGui.addEventListener('click', async () => {
+            const cauHoiTxt = inputCauHoi.value.trim();
+            if (cauHoiTxt === "") return; // Nếu bỏ trống thì không làm gì cả
+
+            try {
+                // Đẩy dữ liệu lên bảng có tên là "cau_hoi" trên đám mây Firebase
+                await addDoc(collection(db, "cau_hoi"), {
+                    text: cauHoiTxt,
+                    time: new Date()
+                });
+                inputCauHoi.value = ""; // Xóa trắng ô nhập dữ liệu sau khi gửi thành công
+            } catch (error) {
+                console.error("Lỗi gửi dữ liệu: ", error);
+                alert("Không thể gửi dữ liệu. Vui lòng kiểm tra lại Rule thiết lập của Firestore!");
+            }
+        });
+
+        // Hỗ trợ nhấn phím Enter để gửi câu hỏi nhanh
+        inputCauHoi.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') btnGui.click();
+        });
+
+        // Đồng bộ dữ liệu thời gian thực (Real-time): Khi bất kỳ máy nào thêm câu hỏi, giao diện sẽ tự động cập nhật
+        const q = query(collection(db, "cau_hoi"), orderBy("time", "asc"));
+        onSnapshot(q, (snapshot) => {
+            listUl.innerHTML = ""; // Clear danh sách cũ
+            
+            if(snapshot.empty) {
+                listUl.innerHTML = `<li class="qa-item" style="color: var(--text-3); text-align: center;">Chưa có câu hỏi nào. Hãy là người đầu tiên đặt câu hỏi!</li>`;
+                return;
+            }
+
+            snapshot.forEach((doc) => {
+                const data = doc.data();
+                const li = document.createElement('li');
+                li.className = 'qa-item';
+                li.innerText = data.text;
+                listUl.appendChild(li);
+            });
+
+            // Tự động cuộn xuống dưới cùng của danh sách khi có tin nhắn mới
+            listUl.scrollTop = listUl.scrollHeight;
+        });
+    </script>
+</body>
+</html>
